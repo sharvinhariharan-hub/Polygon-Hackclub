@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mini Space Explorer</title>
+
+    <style>
+        body {
+            margin: 0;
+         overflow: hidden;
+            background: black;
+            font-family: Arial, sans-serif;
+        }
+
+        #infoBox {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 300px;
+            color: white;
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #7dd3fc;
+        }
+
+     p {
+            line-height: 1.4;
+     }
+    </style>
+</head>
+
+
+<body>
+
+<div id=""infoBox">
+    <h1>Space Explorer</h1>
+    <p>
+        A small 3D space scene showing Earth, stars and
+        other objects. Move around and explore the galaxy!
+    </p>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+
+    // basic setup for the 3D world
+    let scene = new THREE.Scene();
+
+    let camera = new THREE.PerspectiveCamera(
+        75,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        1000
+    );
+
+    let renderer = new THREE.WebGLRenderer();
+  renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+    document.body.appendChild(renderer.domElement);
+
+
+    // lights
+    let light = new THREE.PointLight("white", 2);
+    light.position.set(5, 5, 5);
+    scene.add(light);
+
+    let softLight = new THREE.AmbientLight("white", 0.4);
+    scene.add(softLight);
+
+
+
+    // loading a texture for earth
+    let loader = new THREE.TextureLoader();
+  let earthTexture = loader.load(
+        "https://threejs.org/examples/textures/land_ocean_ice_cloud_2048.jpg"
+    );
+
+
+    //.Shape 1 - Earth sphere
+    let earthShape = new THREE.SphereGeometry(2, 32, 32);
+
+    let earthMaterial = new THREE.MeshStandardMaterial({
+        map: earthTexture
+    });
+
+    let earth = new THREE.Mesh(
+        earthShape,
+        earthMaterial
+    );
+
+    scene.add(earth);
+
+
+
+    // Shape 2 - moon sphere
+    let moonShape = new THREE.SphereGeometry(0.5, 20, 20);
+
+    let moonMaterial = new THREE.MeshStandardMaterial({
+        color: "gray"
+    });
+
+    let moon = new THREE.Mesh(
+        moonShape,
+        moonMaterial
+    );
+
+    moon.position.x = 4;
+
+    scene.add(moon);
+
+
+
+    // Shape 3 - space station cube
+    let cubeShape = new THREE.BoxGeometry(1,1,1);
+
+    let cubeMaterial = new THREE.MeshStandardMaterial({
+        color: "#00ffff"
+    });
+
+    let cube = new THREE.Mesh(
+        cubeShape,
+        cubeMaterial
+    );
+
+    cube.position.set(-4, 0, 0);
+
+    scene.add(cube);
+
+
+
+    // Extra shape - space crystal
+    let crystalShape = new THREE.ConeGeometry(0.7, 2, 6);
+
+    let crystalMaterial = new THREE.MeshStandardMaterial({
+        color: "purple"
+    });
+
+    let crystal = new THREE.Mesh(
+        crystalShape,
+        crystalMaterial
+    );
+
+    crystal.position.set(0, -3, 0);
+
+    scene.add(crystal);
+
+
+
+    // making simple stars
+    for(let i = 0; i < 80; i++){
+
+        let starShape = new THREE.SphereGeometry(0.05);
+
+        let starMaterial = new THREE.MeshBasicMaterial({
+            color:"white"
+        });
+
+        let star = new THREE.Mesh(
+            starShape,
+            starMaterial
+        );
+
+
+        star.position.x = (Math.random() - 0.5) * 50;
+     star.position.y = (Math.random() - 0.5) * 50;
+        star.position.z = (Math.random() - 0.5) * 50;
+
+        scene.add(star);
+    }
+
+
+    camera.position.z = 8;
+
+
+
+    // animation loop
+    function animate(){
+
+        requestAnimationFrame(animate);
+
+
+        earth.rotation.y += 0.01;
+
+        moon.rotation.y += 0.02;
+
+        cube.rotation.x += 0.01;
+        cube.rotation.y += 0.01;
+
+        crystal.rotation.y += 0.02;
+
+
+        renderer.render(scene, camera);
+    }
+
+
+    animate();
+
+
+
+    // fixing screen resize
+    window.addEventListener("resize", function(){
+
+        renderer.setSize(
+            window.innerWidth,
+            window.innerHeight
+        );
+
+        camera.aspect =
+         window.innerWidth / window.innerHeight;
+
+        camera.updateProjectionMatrix();
+
+    });
+
+
+</script>
+
+</body>
+</html>
